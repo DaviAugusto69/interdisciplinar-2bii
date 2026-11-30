@@ -45,36 +45,36 @@
             <p>Conteúdos e ferramentas para aprender, praticar e avançar com confiança.</p>
         </div>
         <div class="eda-feature-grid">
-            <article class="eda-feature-card">
+            <a class="eda-feature-card" href="<?= e(url('pages/aprendizagem')) ?>" aria-label="Aulas e materiais: abrir cursos e materiais">
                 <span class="eda-feature-icon"><i class="bi bi-play-circle" aria-hidden="true"></i></span>
                 <h4>Aulas e materiais</h4>
                 <p>Vídeos, textos, áudios e imagens explicam temas digitais em etapas fáceis de acompanhar.</p>
-            </article>
-            <article class="eda-feature-card">
+            </a>
+            <a class="eda-feature-card" href="<?= e(url('pages/aprendizagem')) ?>" aria-label="Prática para o cotidiano: explorar aulas e atividades">
                 <span class="eda-feature-icon"><i class="bi bi-phone" aria-hidden="true"></i></span>
                 <h4>Prática para o cotidiano</h4>
                 <p>Atividades e simulações aproximam o aprendizado de situações que você pode encontrar no celular e na internet.</p>
-            </article>
-            <article class="eda-feature-card">
+            </a>
+            <a class="eda-feature-card" href="<?= e(url('pages/aprendizagem') . '?aula=seguranca-banco-mensagem') ?>" aria-label="Mais segurança on-line: abrir o curso Segurança Digital">
                 <span class="eda-feature-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                 <h4>Mais segurança on-line</h4>
                 <p>Aprenda cuidados importantes para reconhecer mensagens suspeitas e proteger suas informações.</p>
-            </article>
-            <article class="eda-feature-card">
+            </a>
+            <a class="eda-feature-card" href="<?= e(url('pages/help')) ?>" aria-label="Atividades e dúvidas: abrir ajuda e suporte">
                 <span class="eda-feature-icon"><i class="bi bi-patch-question" aria-hidden="true"></i></span>
                 <h4>Atividades e dúvidas</h4>
                 <p>Quizzes ajudam a revisar o que foi aprendido, e a área de ajuda reúne orientações para usar a plataforma.</p>
-            </article>
-            <article class="eda-feature-card">
+            </a>
+            <a class="eda-feature-card" href="<?= e(url('pages/painel')) ?>" aria-label="Seu progresso: abrir meu painel">
                 <span class="eda-feature-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
                 <h4>Seu progresso</h4>
                 <p>Acompanhe as atividades concluídas e retome seus estudos de onde parou.</p>
-            </article>
-            <article class="eda-feature-card">
+            </a>
+            <a class="eda-feature-card" href="<?= e(url('pages/index')) ?>#controles-acessibilidade" aria-label="Acessibilidade: ir aos controles de acessibilidade">
                 <span class="eda-feature-icon"><i class="bi bi-universal-access-circle" aria-hidden="true"></i></span>
                 <h4>Acessibilidade</h4>
                 <p>Ajustes de fonte, contraste e tema ajudam a deixar a experiência mais confortável.</p>
-            </article>
+            </a>
         </div>
 
         <div class="eda-mission-panel">

@@ -306,10 +306,13 @@ input {
 }
 
 .eda-feature-card {
+    display: block;
     position: relative;
     overflow: hidden;
     border: 1px solid rgba(23, 50, 77, 0.08);
     box-shadow: 0 0.4rem 1.2rem rgba(23, 50, 77, 0.06) !important;
+    color: inherit;
+    text-decoration: none;
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
@@ -326,6 +329,11 @@ input {
     transform: translateY(-0.35rem);
     border-color: rgba(23, 86, 138, 0.22);
     box-shadow: 0 0.9rem 1.8rem rgba(23, 50, 77, 0.12) !important;
+}
+
+.eda-feature-card:focus-visible {
+    outline: 3px solid var(--palette-petroleum);
+    outline-offset: 4px;
 }
 
 .eda-mission-panel {
@@ -545,13 +553,50 @@ input {
 }
 
 .account-nav-links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     color: inherit;
     text-decoration: none;
+    transition: color 180ms ease, transform 180ms ease;
 }
 
-.account-nav-links a:hover,
+.account-nav-links a:not(.account-primary)::after {
+    position: absolute;
+    right: 0;
+    bottom: -.4rem;
+    left: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--palette-blue), var(--palette-petroleum));
+    content: "";
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 220ms cubic-bezier(.2, .75, .25, 1);
+}
+
+.account-nav-links a:not(.account-primary):is(:hover, :focus-visible, [aria-current="page"]) {
+    color: var(--palette-petroleum);
+    transform: translateY(-2px);
+}
+
+.account-nav-links a:not(.account-primary):is(:hover, :focus-visible, [aria-current="page"])::after {
+    transform: scaleX(1);
+}
+
 .account-signin a:hover {
     text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .account-nav-links a,
+    .account-nav-links a:not(.account-primary)::after {
+        transition: none;
+    }
+
+    .account-nav-links a:not(.account-primary):is(:hover, :focus-visible, [aria-current="page"]) {
+        transform: none;
+    }
 }
 
 .account-layout button {

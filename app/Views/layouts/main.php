@@ -204,7 +204,7 @@
                     <a href="<?= e(url('pages/help')) ?>#suporte">Contato</a>
                 </nav>
             </div>
-          <div class="account-access" role="group" aria-label="Acessibilidade">
+          <div class="account-access" id="controles-acessibilidade" role="group" aria-label="Acessibilidade">
                 <button type="button" data-font-step="-0.1" aria-label="Diminuir texto">A−</button>
                 <button type="button" data-font-step="0.1" aria-label="Aumentar texto">A+</button>
                 <button type="button" id="account-contrast" aria-label="Alto contraste" aria-pressed="false"><i class="bi bi-universal-access-circle" aria-hidden="true"></i></button>
