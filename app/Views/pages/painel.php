@@ -1,3 +1,7 @@
+<?php
+$progressPercent = $total > 0 ? (int) round(($completed / $total) * 100) : 0;
+$remainingLessons = max(0, $total - $completed);
+?>
 <div class="learning-panel">
     <div class="container px-3 px-md-4">
         <header class="learning-intro">
@@ -8,8 +12,21 @@
             <div class="learning-progress-content">
                 <h2 id="learning-progress-title">Seu progresso</h2>
                 <?php if ($total > 0): ?>
-                    <p><?= e($completed) ?> de <?= e($total) ?> aulas concluídas.</p>
-                    <progress value="<?= e($completed) ?>" max="<?= e($total) ?>" aria-label="Aulas concluídas"></progress>
+                    <p class="learning-progress-count"><?= e($completed) ?> de <?= e($total) ?> aulas concluídas</p>
+                    <div class="learning-progress-stats" aria-label="Resumo do seu progresso">
+                        <div class="learning-progress-stat">
+                            <span class="learning-progress-stat-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+                            <span><strong><?= e($progressPercent) ?>%</strong><small>do curso concluído</small></span>
+                        </div>
+                        <div class="learning-progress-stat">
+                            <span class="learning-progress-stat-icon"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+                            <span><strong><?= e($remainingLessons) ?></strong><small><?= $remainingLessons === 1 ? 'aula para avançar' : 'aulas para avançar' ?></small></span>
+                        </div>
+                    </div>
+                    <div class="learning-meter">
+                        <progress value="<?= e($completed) ?>" max="<?= e($total) ?>" aria-label="Aulas concluídas"></progress>
+                        <span aria-hidden="true"><?= e($progressPercent) ?>%</span>
+                    </div>
                     <?php if ($completed === $total): ?>
                         <p role="status">Você concluiu todas as aulas publicadas.</p>
                     <?php endif; ?>
@@ -66,8 +83,14 @@
         <?php endif; ?>
 
         <section class="learning-activities" aria-labelledby="rewards-title">
-            <h2 id="rewards-title">Minhas recompensas</h2>
-            <p><a href="<?= e(url('pages/recompensas')) ?>">Abrir loja de recompensas</a></p>
+            <div class="learning-activities-heading">
+                <h2 id="rewards-title">Minhas recompensas</h2>
+                <a class="dashboard-rewards-link" href="<?= e(url('pages/recompensas')) ?>">
+                    <i class="bi bi-gift" aria-hidden="true"></i>
+                    <span>Abrir loja de recompensas</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
             <?php if (!$rewards): ?><p>Você ainda não conquistou recompensas.</p><?php endif; ?>
             <?php foreach ($rewards as $reward): ?>
                 <article class="learning-activity">

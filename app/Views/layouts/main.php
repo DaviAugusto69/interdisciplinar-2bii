@@ -26,6 +26,11 @@
                 <a href="<?= e(url('pages/index')) ?>#sobre-eda">Sobre o EDA</a>
                 <a href="<?= e(url('pages/aprendizagem')) ?>">Aprender</a>
                 <a href="<?= e(url('pages/help')) ?>">Ajuda</a>
+                <?php if (isset($_SESSION['user_id'])): ?>
+                    <a class="account-rewards-link" href="<?= e(url('pages/recompensas')) ?>">
+                        <i class="bi bi-gift" aria-hidden="true"></i> Recompensas
+                    </a>
+                <?php endif; ?>
                 <?php if (!isset($_SESSION['user_id'])): ?>
                     <a class="account-primary" href="<?= e(url('pages/login')) ?>">Entrar</a>
                 <?php endif; ?>

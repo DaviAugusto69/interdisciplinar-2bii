@@ -561,7 +561,25 @@ input {
     transition: color 180ms ease, transform 180ms ease;
 }
 
-.account-nav-links a:not(.account-primary)::after {
+.account-nav-links .account-rewards-link {
+    gap: .45rem;
+    padding: .65rem .9rem;
+    border-radius: .7rem;
+    background: linear-gradient(120deg, #145387, #107d76);
+    color: #fff;
+    box-shadow: 0 .25rem .7rem rgba(13, 71, 116, .18);
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+.account-nav-links .account-rewards-link:hover,
+.account-nav-links .account-rewards-link:focus-visible {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 .45rem 1rem rgba(13, 71, 116, .24);
+    filter: brightness(1.08);
+}
+.account-nav-links .account-rewards-link::after { display: none; }
+
+.account-nav-links a:not(.account-primary):not(.account-rewards-link)::after {
     position: absolute;
     right: 0;
     bottom: -.4rem;
@@ -575,12 +593,12 @@ input {
     transition: transform 220ms cubic-bezier(.2, .75, .25, 1);
 }
 
-.account-nav-links a:not(.account-primary):is(:hover, :focus-visible, [aria-current="page"]) {
+.account-nav-links a:not(.account-primary):not(.account-rewards-link):is(:hover, :focus-visible, [aria-current="page"]) {
     color: var(--palette-petroleum);
     transform: translateY(-2px);
 }
 
-.account-nav-links a:not(.account-primary):is(:hover, :focus-visible, [aria-current="page"])::after {
+.account-nav-links a:not(.account-primary):not(.account-rewards-link):is(:hover, :focus-visible, [aria-current="page"])::after {
     transform: scaleX(1);
 }
 
@@ -590,11 +608,11 @@ input {
 
 @media (prefers-reduced-motion: reduce) {
     .account-nav-links a,
-    .account-nav-links a:not(.account-primary)::after {
+    .account-nav-links a:not(.account-primary):not(.account-rewards-link)::after {
         transition: none;
     }
 
-    .account-nav-links a:not(.account-primary):is(:hover, :focus-visible, [aria-current="page"]) {
+    .account-nav-links a:not(.account-primary):not(.account-rewards-link):is(:hover, :focus-visible, [aria-current="page"]) {
         transform: none;
     }
 }
@@ -1128,6 +1146,47 @@ input {
     font-size: clamp(1.15rem, 2.2vw, 1.7rem);
 }
 
+.learning-progress p.learning-progress-count {
+    margin-block: .8rem .35rem;
+    font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+    font-weight: 600;
+}
+
+.learning-progress-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+    margin-block: .9rem;
+}
+
+.learning-progress-stat {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-width: 11rem;
+    padding: .6rem .8rem;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: .85rem;
+    background: rgba(255, 255, 255, .1);
+}
+
+.learning-progress-stat-icon {
+    display: grid;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: .75rem;
+    background: #e4f6fb;
+    color: #0d5579;
+    font-size: 1.2rem;
+}
+
+.learning-progress-stat > span:last-child { display: grid; gap: .05rem; }
+.learning-progress-stat strong { font-size: 1.15rem; line-height: 1.1; }
+.learning-progress-stat small { color: rgba(255, 255, 255, .88); font-size: .78rem; }
+.learning-meter > span { min-width: 2.5rem; font-weight: 800; }
+
 .learning-meter {
     display: flex;
     align-items: center;
@@ -1159,6 +1218,45 @@ input {
 .learning-activities {
     margin-top: 1.5rem;
 }
+
+.learning-activities-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+    margin-bottom: .8rem;
+}
+
+.learning-activities-heading h2 { margin: 0; }
+
+.dashboard-rewards-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 2.9rem;
+    padding: .7rem 1rem;
+    border: 1px solid #0e6d72;
+    border-radius: .75rem;
+    background: linear-gradient(120deg, #145387, #107d76);
+    color: #fff !important;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 .35rem .9rem rgba(13, 71, 116, .18);
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.dashboard-rewards-link:hover,
+.dashboard-rewards-link:focus-visible {
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 .55rem 1.2rem rgba(13, 71, 116, .24);
+    filter: brightness(1.08);
+}
+
+.dashboard-rewards-link .bi:last-child { transition: transform 180ms ease; }
+.dashboard-rewards-link:hover .bi:last-child { transform: translateX(.2rem); }
 
 .learning-modules h2,
 .learning-activities h2 {
