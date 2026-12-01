@@ -13,6 +13,7 @@
 $eDados = $form === 'dados' ? $errors : [];
 $eSenha = $form === 'senha' ? $errors : [];
 $ePrefs = $form === 'prefs' ? $errors : [];
+$ePhoto = $form === 'foto' ? $errors : [];
 $oDados = $form === 'dados' ? $old : [];
 $settingsSection = $form ?? $ok;
 $name = $user['name'] ?? 'Aluno';
@@ -46,7 +47,9 @@ foreach ($profileRewards as $reward) {
 
         <div class="profile-identity">
             <span class="profile-avatar">
-                <?php if ($avatar): ?>
+                <?php if (!empty($user['profile_image'])): ?>
+                    <img class="profile-avatar-image" src="<?= e(asset($user['profile_image'])) ?>" alt="Foto de perfil de <?= e($name) ?>">
+                <?php elseif ($avatar): ?>
                     <i class="bi bi-<?= e($avatar['icon']) ?>" role="img" aria-label="<?= e($avatar['name']) ?>"></i>
                 <?php else: ?>
                     <span aria-hidden="true"><?= e($initials) ?></span>
@@ -121,6 +124,26 @@ foreach ($profileRewards as $reward) {
             <h2 class="h3 fw-bold mb-3" id="profile-settings-title">Configurações</h2>
             <div class="profile-settings-list">
                     <?php if ($user !== null): ?>
+                    <details class="profile-panel profile-settings-item" id="foto" name="profile-settings"<?= $settingsSection === 'foto' ? ' open' : '' ?>>
+                        <summary>
+                            <i class="bi bi-camera" aria-hidden="true"></i>
+                            <span><strong>Foto do perfil</strong><small>Envie uma foto para aparecer no menu do site</small></span>
+                        </summary>
+                        <div class="profile-settings-body">
+                            <p class="text-muted mb-3">Use uma imagem JPG, PNG ou WebP de até 5 MB.</p>
+                            <?php if ($ok === 'foto'): ?>
+                                <div class="alert alert-success" role="status">Foto de perfil atualizada.</div>
+                            <?php endif; ?>
+                            <form method="post" action="<?= e(url('pages/updateProfilePhoto')) ?>" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                                <label class="form-label" for="profile_photo">Escolha uma imagem</label>
+                                <input class="form-control mb-3<?= is_invalid($ePhoto, 'profile_photo') ?>" id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                                <?= feedback($ePhoto, 'profile_photo') ?>
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> Salvar foto</button>
+                            </form>
+                        </div>
+                    </details>
+
                     <details class="profile-panel profile-settings-item" name="profile-settings"<?= $settingsSection === 'dados' ? ' open' : '' ?>>
                         <summary>
                             <i class="bi bi-person" aria-hidden="true"></i>

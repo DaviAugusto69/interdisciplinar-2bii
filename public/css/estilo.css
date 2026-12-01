@@ -1685,6 +1685,26 @@ html[data-tema="contraste"] .progress { --bs-progress-bg: #333; --bs-progress-ba
   color: var(--account-text);
   text-decoration: none;
 }
+.account-nav .profile-icon-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--account-border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.account-nav .profile-icon-link span {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border: 2px solid var(--account-border);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #145387, #107d76);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 800;
+}
 
 .account-nav .profile-icon-link:hover,
 .account-nav .profile-icon-link[aria-current="page"] {
@@ -1767,7 +1787,9 @@ main {
   color: var(--profile-ink);
   font-size: clamp(1.4em, 3vw, 2.45em);
   font-weight: 800;
+  overflow: hidden;
 }
+.profile-avatar-image { width: 100%; height: 100%; object-fit: cover; }
 
 .profile-identity-text { min-width: 0; overflow-wrap: anywhere; }
 .profile-identity-text h2 { margin: 0 0 .4rem; font-size: clamp(1.55em, 3vw, 2.45em); font-weight: 800; }

@@ -440,6 +440,69 @@ class PagesController
         $this->redirectBack('pages/profile', 'dados', ['ok' => 'dados']);
     }
 
+    public function updateProfilePhoto(): void
+    {
+        $this->requirePost();
+        $id = $this->currentUserId();
+        $user = User::profile($id);
+        $upload = $_FILES['profile_photo'] ?? null;
+        $error = null;
+
+        if (!$user || !is_array($upload) || !isset($upload['error'], $upload['tmp_name'], $upload['size'])
+            || !is_int($upload['error']) || !is_string($upload['tmp_name']) || !is_int($upload['size'])) {
+            $error = 'Selecione uma foto para enviar.';
+        } elseif ($upload['error'] !== UPLOAD_ERR_OK) {
+            $error = in_array($upload['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                ? 'A foto deve ter no máximo 5 MB.'
+                : 'Não foi possível receber a foto. Tente novamente.';
+        } elseif (!is_uploaded_file($upload['tmp_name']) || $upload['size'] > 5 * 1024 * 1024) {
+            $error = 'A foto deve ter no máximo 5 MB.';
+        }
+
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        if ($error === null) {
+            $fileInfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mime = $fileInfo->file($upload['tmp_name']);
+            $imageInfo = @getimagesize($upload['tmp_name']);
+            if (!isset($extensions[$mime]) || !$imageInfo || $imageInfo[0] > 5000 || $imageInfo[1] > 5000) {
+                $error = 'Use uma imagem JPG, PNG ou WebP com até 5.000 px de largura e altura.';
+            }
+        }
+
+        if ($error !== null) {
+            $this->redirectBack('pages/profile', 'foto', [
+                'form' => 'foto', 'errors' => ['profile_photo' => $error],
+            ]);
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        $relativePath = 'uploads/perfil/' . $filename;
+        $uploadDirectory = __DIR__ . '/../../public/uploads/perfil';
+        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+            $this->redirectBack('pages/profile', 'foto', [
+                'form' => 'foto', 'errors' => ['profile_photo' => 'Não foi possível salvar a foto agora.'],
+            ]);
+        }
+        if (!move_uploaded_file($upload['tmp_name'], $uploadDirectory . DIRECTORY_SEPARATOR . $filename)) {
+            $this->redirectBack('pages/profile', 'foto', [
+                'form' => 'foto', 'errors' => ['profile_photo' => 'Não foi possível salvar a foto agora.'],
+            ]);
+        }
+
+        User::updateProfileImage($id, $relativePath);
+        $_SESSION['profile_image'] = $relativePath;
+
+        $previousPath = (string) ($user['profile_image'] ?? '');
+        if (preg_match('~^uploads/perfil/[a-f0-9]{32}\\.(?:jpg|png|webp)$~D', $previousPath)) {
+            $oldFile = __DIR__ . '/../../public/' . $previousPath;
+            if (is_file($oldFile)) {
+                unlink($oldFile);
+            }
+        }
+
+        $this->redirectBack('pages/profile', 'foto', ['ok' => 'foto']);
+    }
+
     public function updatePassword(): void
     {
         $this->requirePost();

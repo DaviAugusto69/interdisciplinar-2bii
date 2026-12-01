@@ -1,4 +1,12 @@
-<?php $eda = prefs(); ?>
+<?php
+$eda = prefs();
+$navUser = isset($_SESSION['user_id'])
+    ? \App\Models\User::profile((int) $_SESSION['user_id'])
+    : null;
+$navNameParts = preg_split('/\\s+/u', trim((string) ($navUser['name'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$navInitials = mb_strtoupper(mb_substr($navNameParts[0] ?? 'P', 0, 1)
+    . (count($navNameParts) > 1 ? mb_substr($navNameParts[count($navNameParts) - 1], 0, 1) : ''));
+?>
 <!DOCTYPE html>
 <html lang="pt-BR" data-fonte="<?= e($eda['fonte']) ?>" data-tema="<?= e($eda['tema']) ?>">
 <head>
@@ -36,7 +44,13 @@
                 <?php endif; ?>
             </div>
             <a class="profile-icon-link" href="<?= e(url('pages/profile')) ?>" title="Meu perfil" aria-label="Meu perfil"<?= !empty($isProfilePage) ? ' aria-current="page"' : '' ?>>
-                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <?php if (!empty($navUser['profile_image'])): ?>
+                    <img src="<?= e(asset($navUser['profile_image'])) ?>" alt="">
+                <?php elseif ($navUser): ?>
+                    <span aria-hidden="true"><?= e($navInitials) ?></span>
+                <?php else: ?>
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <?php endif; ?>
             </a>
         </div>
     </nav>

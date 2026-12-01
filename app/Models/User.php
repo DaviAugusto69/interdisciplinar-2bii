@@ -110,7 +110,7 @@ class User
     public static function profile(int $id): ?array
     {
         $stmt = Database::connect()->prepare(
-            "SELECT id, CONCAT_WS(' ', name, NULLIF(last_name, '')) AS name, email, cpf, phone, address,
+            "SELECT id, CONCAT_WS(' ', name, NULLIF(last_name, '')) AS name, email, cpf, phone, address, profile_image,
                     (password_hash IS NOT NULL) AS has_password
              FROM users WHERE id = ? AND archived_at IS NULL"
         );
@@ -140,6 +140,12 @@ class User
         );
         $parts = preg_split('/\s+/', $name, 2);
         $stmt->execute([$parts[0], $parts[1] ?? '', $email, $phone === '' ? null : $phone, $address, $cpf, $id]);
+    }
+
+    public static function updateProfileImage(int $id, string $path): void
+    {
+        $stmt = Database::connect()->prepare('UPDATE users SET profile_image = ? WHERE id = ? AND archived_at IS NULL');
+        $stmt->execute([$path, $id]);
     }
 
     public static function credentials(string $email): ?array
