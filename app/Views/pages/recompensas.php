@@ -24,37 +24,43 @@ $groups = [
             <div class="profile-panel mb-3" role="status"><?= e($messages[$status]) ?></div>
         <?php endif; ?>
 
-        <section class="profile-panel mb-4" aria-labelledby="balance-title">
+        <section class="profile-panel rewards-balance" aria-labelledby="balance-title">
             <h2 class="profile-panel-title" id="balance-title"><i class="bi bi-stars" aria-hidden="true"></i> <?= e(number_format($balance, 0, ',', '.')) ?> pontos disponíveis</h2>
-            <p class="mb-2">Conclua atividades para ganhar pontos e troque-os por itens para seu perfil.</p>
-            <a href="<?= e(url('pages/painel')) ?>">Ver meu progresso</a>
+            <div class="rewards-balance-content">
+                <p>Conclua atividades para ganhar pontos e troque-os por itens para seu perfil.</p>
+                <a class="rewards-progress-link" href="<?= e(url('pages/painel')) ?>">
+                    <span>Ver meu progresso</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
         </section>
 
         <?php foreach ($groups as $section => [$heading, $empty, $rewards]): ?>
-            <section class="mb-4" aria-labelledby="<?= e($section) ?>">
-                <h2 class="h3 mb-3" id="<?= e($section) ?>"><?= e($heading) ?></h2>
+            <section class="rewards-section" aria-labelledby="<?= e($section) ?>">
+                <h2 class="rewards-section-title" id="<?= e($section) ?>"><?= e($heading) ?></h2>
                 <?php if (!$rewards): ?>
-                    <p><?= e($empty) ?></p>
+                    <p class="rewards-empty"><?= e($empty) ?></p>
                 <?php endif; ?>
-                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                <div class="rewards-grid">
                     <?php foreach ($rewards as $item): ?>
                         <?php
                         $owned = $inCollection($item);
                         $avatar = $item['kind'] === 'avatar';
                         $affordable = $balance >= (int) $item['required_points'];
                         ?>
-                        <div class="col">
-                            <article class="profile-panel h-100 d-flex flex-column align-items-start">
-                                <span class="profile-list-icon mb-3"><i class="bi bi-<?= e($item['icon']) ?> fs-4" aria-hidden="true"></i></span>
-                                <span class="profile-role mb-2"><?= e(\App\Models\Reward::TYPES[$item['kind']]) ?></span>
-                                <h3 class="h5"><?= e($item['name']) ?></h3>
-                                <p><?= e($item['description']) ?></p>
-                                <div class="mt-auto">
+                        <article class="profile-panel rewards-card">
+                            <div class="rewards-card-heading">
+                                <span class="profile-list-icon rewards-card-icon"><i class="bi bi-<?= e($item['icon']) ?>" aria-hidden="true"></i></span>
+                                <span class="profile-role"><?= e(\App\Models\Reward::TYPES[$item['kind']]) ?></span>
+                            </div>
+                            <h3 class="rewards-card-title"><?= e($item['name']) ?></h3>
+                            <p class="rewards-card-description"><?= e($item['description']) ?></p>
+                            <div class="rewards-card-footer">
                                     <?php if (!$owned): ?>
-                                        <p class="fw-bold mb-2"><?= e($item['required_points']) ?> pontos</p>
+                                        <p class="rewards-card-cost"><?= e($item['required_points']) ?> pontos</p>
                                     <?php endif; ?>
                                     <?php if (!$owned || $avatar): ?>
-                                        <form method="post" action="<?= e(url('pages/rewardAction')) ?>">
+                                        <form class="rewards-action-form" method="post" action="<?= e(url('pages/rewardAction')) ?>">
                                             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                                             <input type="hidden" name="reward_id" value="<?= e($item['id']) ?>">
                                             <?php if (!$owned): ?>
@@ -69,9 +75,8 @@ $groups = [
                                     <?php else: ?>
                                         <span class="fw-bold">Exibida no perfil</span>
                                     <?php endif; ?>
-                                </div>
-                            </article>
-                        </div>
+                            </div>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             </section>

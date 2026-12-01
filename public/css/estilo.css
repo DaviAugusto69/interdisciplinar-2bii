@@ -1750,6 +1750,44 @@ main {
 .profile-settings-delete { margin-top: .5rem; }
 .profile-shell :focus-visible { outline: 3px solid var(--profile-accent); outline-offset: 3px; }
 
+/* Loja de recompensas */
+.rewards-balance { margin-block: 1.5rem 2.5rem; }
+.rewards-balance-content { display: grid; justify-items: start; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); }
+.rewards-balance-content p { margin: 0; color: var(--profile-muted); }
+.rewards-progress-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 2.9rem;
+  padding: .7rem 1.1rem;
+  border: 1px solid var(--profile-accent);
+  border-radius: .75rem;
+  background: var(--profile-accent);
+  color: var(--profile-bg);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .18s ease, transform .18s ease;
+}
+.rewards-progress-link:hover { background: var(--profile-ink); border-color: var(--profile-ink); color: var(--profile-card); transform: translateY(-1px); }
+.rewards-progress-link i { font-size: 1.1em; }
+.rewards-section + .rewards-section { margin-top: 2.75rem; }
+.rewards-section-title { margin: 0 0 1rem; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 800; }
+.rewards-empty { padding: 1rem 1.15rem; border: 1px dashed var(--profile-line); border-radius: .8rem; color: var(--profile-muted); }
+.rewards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.15rem; }
+.rewards-card { display: flex; min-height: 19rem; flex-direction: column; align-items: stretch; gap: .85rem; padding: clamp(1rem, 2vw, 1.4rem); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.rewards-card:hover { transform: translateY(-2px); border-color: var(--profile-accent); box-shadow: 0 .6rem 1.5rem rgb(23 50 77 / 9%); }
+.rewards-card-heading { display: flex; align-items: center; gap: .75rem; }
+.rewards-card-icon { width: 3rem; min-height: 3rem; flex-basis: 3rem; color: var(--profile-ink); font-size: 1.25rem; }
+.rewards-card-title { margin: 0; font-size: 1.25rem; font-weight: 800; }
+.rewards-card-description { margin: 0; color: var(--profile-muted); }
+.rewards-card-footer { display: grid; justify-items: start; gap: .65rem; margin-top: auto; padding-top: .75rem; }
+.rewards-card-cost { margin: 0; font-weight: 800; }
+.rewards-action-form { margin: 0; }
+.rewards-action-form .btn { min-height: 2.75rem; font-weight: 700; }
+.rewards-action-form .btn:disabled { opacity: .72; }
+.rewards-progress-link:focus-visible { outline-color: var(--profile-accent); outline-offset: 3px; }
+
 html[data-tema="escuro"] .profile-shell {
   --profile-bg: #111b27;
   --profile-card: #1b2a3c;
