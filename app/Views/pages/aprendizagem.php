@@ -47,9 +47,7 @@ $materialHref = $isSecurityCourse
         <section class="lesson-main" aria-labelledby="lesson-title">
             <h2 id="lesson-title"><?= e($lessonTitle) ?></h2>
             <?php if ($description): ?><p><?= e($description) ?></p><?php endif; ?>
-            <?php if ($type === 'video' && str_starts_with($lessonSlug, 'seguranca-')): ?>
-                <div class="lesson-video"><video controls preload="metadata" playsinline aria-labelledby="lesson-title"></video></div>
-            <?php elseif ($mediaUrl && $type === 'video'): ?>
+            <?php if ($mediaUrl && $type === 'video'): ?>
                 <div class="lesson-video">
                     <video controls preload="metadata" playsinline src="<?= e($mediaUrl) ?>" aria-labelledby="lesson-title"></video>
                 </div>

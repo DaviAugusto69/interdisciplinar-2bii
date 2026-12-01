@@ -234,6 +234,14 @@ class PagesController
         $lessonIndex = $lessonIndex === false ? 0 : $lessonIndex;
         $lesson = $lessons[$lessonIndex] ?? null;
         $mediaUrl = Lesson::mediaUrl($lesson[5] ?? '');
+        if ($lesson && ($lesson[4] ?? '') === 'video') {
+            $isSecurityCourse = str_starts_with((string) $lesson[0], 'seguranca-');
+            $videoFile = 'aula' . ($lessonIndex + 1) . ($isSecurityCourse ? '-seguranca' : '') . '.mp4';
+            $videoPath = __DIR__ . '/../../public/assets/' . $videoFile;
+            if (is_file($videoPath)) {
+                $mediaUrl = asset('assets/' . $videoFile);
+            }
+        }
         $activities = $lesson ? Learning::activitiesForLesson($lesson[0], $id) : [];
         $flash = $this->takeFlash();
 
