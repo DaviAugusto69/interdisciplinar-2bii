@@ -6,6 +6,7 @@ use App\Models\AccessLog;
 use App\Models\Admin;
 use App\Models\Lesson;
 use App\Models\Learning;
+use App\Models\Reward;
 use App\Models\Progress;
 use App\Models\User;
 use App\Validators\ProfileValidator;
@@ -532,6 +533,8 @@ class AdminController
             && max(array_map('mb_strlen', $choices)) <= 150 && in_array($answer, $choices, true));
         $lessonId = (int) $this->post('lesson_id');
         $description = $this->post('description');
+        $kind = $this->post('reward_kind');
+        $icon = $this->post('reward_icon');
         $points = filter_var($this->post('points'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 1000000]]);
         $active = (int) ($this->post('is_active') === '1');
 
@@ -543,8 +546,9 @@ class AdminController
                    'choices' => $choices ? implode("\n", $choices) : null,
                    'correct_answer' => $answer === '' ? null : $answer, 'points' => $points, 'is_active' => $active] : null,
             'rewards' => $name !== '' && mb_strlen($name) <= 100 && $description !== '' && strlen($description) <= 65535
-                 && $points !== false
-                ? ['name' => $name, 'description' => $description, 'required_points' => $points, 'is_active' => $active] : null,
+                 && $points !== false && isset(Reward::TYPES[$kind], Reward::ICONS[$icon])
+                ? ['name' => $name, 'description' => $description, 'required_points' => $points,
+                   'is_active' => $active, 'kind' => $kind, 'icon' => $icon] : null,
             default => null,
         };
         if ($data === null || $id < 0) {

@@ -20,12 +20,22 @@ $nameParts = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 $initials = mb_strtoupper(mb_substr($nameParts[0] ?? 'A', 0, 1)
     . (count($nameParts) > 1 ? mb_substr($nameParts[count($nameParts) - 1], 0, 1) : ''));
 $percent = $lessonCount > 0 ? (int) round(100 * $completedCount / $lessonCount) : 0;
+$avatar = null;
+$badges = [];
+foreach ($profileRewards as $reward) {
+    if ($reward['kind'] === 'badge') {
+        $badges[] = $reward;
+    } elseif ($reward['is_equipped']) {
+        $avatar = $reward;
+    }
+}
 ?>
 <section class="eda-page profile-shell" aria-labelledby="profile-title">
     <div class="profile-workspace">
         <header class="profile-heading">
             <h1 id="profile-title"><i class="bi bi-person-circle" aria-hidden="true"></i> Meu perfil</h1>
             <div class="profile-heading-actions">
+                <a href="<?= e(url('pages/recompensas')) ?>" class="btn btn-primary"><i class="bi bi-gift" aria-hidden="true"></i> Recompensas</a>
                 <a href="#configuracoes" class="btn btn-outline-primary"><i class="bi bi-gear" aria-hidden="true"></i> Configurações</a>
                 <form method="post" action="<?= e(url('pages/logout')) ?>">
                     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
@@ -35,10 +45,23 @@ $percent = $lessonCount > 0 ? (int) round(100 * $completedCount / $lessonCount) 
         </header>
 
         <div class="profile-identity">
-            <span class="profile-avatar" aria-hidden="true"><?= e($initials) ?></span>
+            <span class="profile-avatar">
+                <?php if ($avatar): ?>
+                    <i class="bi bi-<?= e($avatar['icon']) ?>" role="img" aria-label="<?= e($avatar['name']) ?>"></i>
+                <?php else: ?>
+                    <span aria-hidden="true"><?= e($initials) ?></span>
+                <?php endif; ?>
+            </span>
             <div class="profile-identity-text">
                 <h2><?= e($name) ?></h2>
                 <span class="profile-role"><i class="bi bi-mortarboard" aria-hidden="true"></i> Estudante</span>
+                <?php if ($badges): ?>
+                    <ul class="list-unstyled d-flex flex-wrap gap-2 mt-2 mb-0" aria-label="Insígnias">
+                        <?php foreach ($badges as $badge): ?>
+                            <li class="profile-role"><i class="bi bi-<?= e($badge['icon']) ?>" aria-hidden="true"></i> <?= e($badge['name']) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
             <?php if ($user): ?>
                 <a href="#dados" class="btn btn-primary btn-lg profile-edit"><i class="bi bi-pencil" aria-hidden="true"></i> Editar perfil</a>

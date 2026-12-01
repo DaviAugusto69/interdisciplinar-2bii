@@ -67,6 +67,7 @@
 
         <section class="learning-activities" aria-labelledby="rewards-title">
             <h2 id="rewards-title">Minhas recompensas</h2>
+            <p><a href="<?= e(url('pages/recompensas')) ?>">Abrir loja de recompensas</a></p>
             <?php if (!$rewards): ?><p>Você ainda não conquistou recompensas.</p><?php endif; ?>
             <?php foreach ($rewards as $reward): ?>
                 <article class="learning-activity">

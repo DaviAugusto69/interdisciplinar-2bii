@@ -1,0 +1,100 @@
+<?php
+namespace App\Models;
+
+class Reward
+{
+    public const TYPES = ['badge' => 'Insígnia', 'avatar' => 'Avatar'];
+    public const ICONS = [
+        'award' => 'Medalha', 'shield-check' => 'Escudo', 'stars' => 'Estrelas',
+        'robot' => 'Robô', 'rocket-takeoff' => 'Foguete', 'lightbulb' => 'Lâmpada',
+    ];
+
+    public static function balance(int $userId): int
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT COALESCE((SELECT SUM(points_awarded) FROM activity_results
+                              WHERE user_id = ? AND completed_at IS NOT NULL), 0)
+                  - COALESCE((SELECT SUM(points_spent) FROM user_rewards WHERE user_id = ?), 0)'
+        );
+        $stmt->execute([$userId, $userId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function items(int $userId, bool $includeShop = false): array
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT r.*, ur.awarded_at, ur.is_equipped FROM rewards r
+             LEFT JOIN user_rewards ur ON ur.reward_id = r.id AND ur.user_id = ?
+             WHERE ur.user_id IS NOT NULL OR (? = 1 AND r.is_active = 1)
+             ORDER BY r.kind, r.required_points, r.id'
+        );
+        $stmt->execute([$userId, (int) $includeShop]);
+        return $stmt->fetchAll();
+    }
+
+    public static function change(int $userId, int $rewardId, string $action): string
+    {
+        $pdo = Database::connect();
+        $pdo->beginTransaction();
+        try {
+            // Use the same user lock as activity submissions and other redemptions.
+            $user = $pdo->prepare('SELECT id FROM users WHERE id = ? AND archived_at IS NULL FOR UPDATE');
+            $user->execute([$userId]);
+            $status = 'unavailable';
+            if ($user->fetchColumn()) {
+                $status = match ($action) {
+                    'redeem' => self::redeem($pdo, $userId, $rewardId),
+                    'equip', 'reset' => self::equip($pdo, $userId, $rewardId, $action === 'reset'),
+                    default => 'unavailable',
+                };
+            }
+            $pdo->commit();
+            return $status;
+        } catch (\Throwable $error) {
+            $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    private static function redeem(\PDO $pdo, int $userId, int $rewardId): string
+    {
+        $stmt = $pdo->prepare('SELECT required_points FROM rewards WHERE id = ? AND is_active = 1 FOR UPDATE');
+        $stmt->execute([$rewardId]);
+        $cost = $stmt->fetchColumn();
+        if ($cost === false) {
+            return 'unavailable';
+        }
+        $stmt = $pdo->prepare('SELECT 1 FROM user_rewards WHERE user_id = ? AND reward_id = ?');
+        $stmt->execute([$userId, $rewardId]);
+        if ($stmt->fetchColumn()) {
+            return 'owned';
+        }
+        if (self::balance($userId) < (int) $cost) {
+            return 'insufficient';
+        }
+        $pdo->prepare('INSERT INTO user_rewards (user_id, reward_id, points_spent) VALUES (?, ?, ?)')
+            ->execute([$userId, $rewardId, $cost]);
+        return 'redeemed';
+    }
+
+    private static function equip(\PDO $pdo, int $userId, int $rewardId, bool $reset): string
+    {
+        if (!$reset) {
+            $stmt = $pdo->prepare(
+                "SELECT ur.reward_id FROM user_rewards ur JOIN rewards r ON r.id = ur.reward_id
+                 WHERE ur.user_id = ? AND r.id = ? AND r.kind = 'avatar' FOR UPDATE"
+            );
+            $stmt->execute([$userId, $rewardId]);
+            if (!$stmt->fetchColumn()) {
+                return 'unavailable';
+            }
+        }
+        $pdo->prepare('UPDATE user_rewards SET is_equipped = 0 WHERE user_id = ? AND is_equipped = 1')
+            ->execute([$userId]);
+        if (!$reset) {
+            $pdo->prepare('UPDATE user_rewards SET is_equipped = 1 WHERE user_id = ? AND reward_id = ?')
+                ->execute([$userId, $rewardId]);
+        }
+        return $reset ? 'reset' : 'equipped';
+    }
+}

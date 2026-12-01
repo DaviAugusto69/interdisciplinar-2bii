@@ -36,6 +36,14 @@
                             <input id="<?= e($prefix) ?>name" class="form-control mb-2" name="name" required maxlength="100" value="<?= e($item['name'] ?? '') ?>">
                         <?php endif; ?>
                         <?php if ($kind === 'rewards'): ?>
+                            <?php foreach (['reward_kind' => ['Tipo', 'kind', \App\Models\Reward::TYPES], 'reward_icon' => ['Ícone', 'icon', \App\Models\Reward::ICONS]] as $field => [$fieldLabel, $key, $options]): ?>
+                                <label for="<?= e($prefix . $field) ?>" class="form-label"><?= e($fieldLabel) ?></label>
+                                <select id="<?= e($prefix . $field) ?>" name="<?= e($field) ?>" class="form-select mb-2">
+                                    <?php foreach ($options as $value => $optionLabel): ?>
+                                        <option value="<?= e($value) ?>" <?= ($item[$key] ?? '') === $value ? 'selected' : '' ?>><?= e($optionLabel) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            <?php endforeach; ?>
                             <label for="<?= e($prefix) ?>description" class="form-label">Descrição</label>
                             <textarea id="<?= e($prefix) ?>description" class="form-control mb-2" name="description" required><?= e($item['description'] ?? '') ?></textarea>
                         <?php endif; ?>

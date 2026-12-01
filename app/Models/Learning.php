@@ -6,7 +6,7 @@ class Learning
     private const CATALOG = [
         'categories' => ['name'],
         'activities' => ['lesson_id', 'title', 'prompt', 'choices', 'correct_answer', 'points', 'is_active'],
-        'rewards' => ['name', 'description', 'required_points', 'is_active'],
+        'rewards' => ['name', 'description', 'required_points', 'is_active', 'kind', 'icon'],
     ];
 
     public static function catalog(string $table): array
@@ -81,15 +81,6 @@ class Learning
             );
             $stmt->execute([$userId, $activityId, $correct ? $activity['points'] : null, (int) $correct]);
 
-            if ($correct) {
-                $stmt = $pdo->prepare(
-                    'INSERT INTO user_rewards (user_id, reward_id)
-                     SELECT ?, id FROM rewards WHERE is_active = 1 AND required_points <=
-                         (SELECT COALESCE(SUM(points_awarded), 0) FROM activity_results WHERE user_id = ?)
-                     ON DUPLICATE KEY UPDATE awarded_at = user_rewards.awarded_at'
-                );
-                $stmt->execute([$userId, $userId]);
-            }
             $pdo->commit();
             return $correct;
         } catch (\Throwable $error) {

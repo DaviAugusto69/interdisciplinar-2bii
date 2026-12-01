@@ -7,6 +7,7 @@ use App\Models\Lesson;
 use App\Models\Progress;
 use App\Models\AccessLog;
 use App\Models\Learning;
+use App\Models\Reward;
 use App\Validators\ProfileValidator;
 use App\Validators\UserValidator;
 
@@ -337,6 +338,28 @@ class PagesController
         ]);
     }
 
+    public function recompensas(): void
+    {
+        $id = $this->currentUserId();
+        $flash = $this->takeFlash();
+        $this->render('pages/recompensas', [
+            'title' => 'Loja de recompensas',
+            'balance' => Reward::balance($id),
+            'items' => Reward::items($id, true),
+            'csrf' => $this->csrfToken(),
+            'status' => $flash['rewardStatus'] ?? null,
+        ]);
+    }
+
+    public function rewardAction(): void
+    {
+        $this->requirePost();
+        $id = $this->currentUserId();
+        $rewardId = filter_var($this->post('reward_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $status = Reward::change($id, $rewardId ?: 0, $this->post('action'));
+        $this->redirectBack('pages/recompensas', 'recompensas', ['rewardStatus' => $status]);
+    }
+
     public function profile(): void
     {
         session_status() === PHP_SESSION_NONE && session_start();
@@ -355,6 +378,7 @@ class PagesController
             'completedCount' => count($completed),
             'pendingLessons' => array_slice($pending, 0, 4),
             'recentActivities' => Progress::recentForUser($id),
+            'profileRewards' => Reward::items($id),
             'prefs'  => prefs(),
             'csrf'   => $this->csrfToken(),
             'ok'     => $flash['ok'] ?? null,
