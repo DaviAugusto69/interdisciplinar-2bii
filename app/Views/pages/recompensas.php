@@ -1,15 +1,18 @@
 <?php
 $messages = [
     'redeemed' => 'Recompensa resgatada!',
-    'equipped' => 'Avatar aplicado ao seu perfil.',
-    'reset' => 'O avatar voltou a mostrar suas iniciais.',
+    'badge_redeemed' => 'Insígnia resgatada e adicionada ao seu perfil.',
+    'equipped' => 'Recompensa aplicada ao seu perfil.',
+    'reset' => 'Recompensa removida da aparência do perfil.',
     'owned' => 'Esta recompensa já está na sua coleção.',
     'insufficient' => 'Você ainda não tem pontos suficientes.',
     'unavailable' => 'Essa recompensa não está disponível para esta ação.',
 ];
 $inCollection = static fn (array $item): bool => $item['awarded_at'] !== null;
+$catalog = array_filter($items, static fn ($item) => !$inCollection($item));
 $groups = [
-    'catalogo' => ['Catálogo', 'Nenhuma recompensa disponível para resgate.', array_filter($items, static fn ($item) => !$inCollection($item))],
+    'catalogo-insignias' => ['Insígnias', 'Nenhuma insígnia disponível para resgate.', array_filter($catalog, static fn ($item) => $item['kind'] === 'badge')],
+    'catalogo' => ['Avatares e molduras', 'Nenhum avatar ou moldura disponível para resgate.', array_filter($catalog, static fn ($item) => $item['kind'] !== 'badge')],
     'colecao' => ['Minha coleção', 'Suas recompensas resgatadas aparecem aqui.', array_filter($items, $inCollection)],
 ];
 ?>
@@ -21,7 +24,12 @@ $groups = [
         </header>
 
         <?php if (isset($messages[$status])): ?>
-            <div class="profile-panel mb-3" role="status"><?= e($messages[$status]) ?></div>
+            <div class="profile-panel mb-3" role="status">
+                <?= e($messages[$status]) ?>
+                <?php if ($status === 'badge_redeemed'): ?>
+                    <a class="d-inline-block ms-2" href="<?= e(url('pages/profile')) ?>#insignias">Ver minhas insígnias</a>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
 
         <section class="profile-panel rewards-balance" aria-labelledby="balance-title">
@@ -45,12 +53,13 @@ $groups = [
                     <?php foreach ($rewards as $item): ?>
                         <?php
                         $owned = $inCollection($item);
-                        $avatar = $item['kind'] === 'avatar';
+                        $frame = $item['kind'] === 'frame';
+                        $canEquip = $frame || $item['kind'] === 'avatar';
                         $affordable = $balance >= (int) $item['required_points'];
                         ?>
                         <article class="profile-panel rewards-card">
                             <div class="rewards-card-heading">
-                                <span class="profile-list-icon rewards-card-icon"><i class="bi bi-<?= e($item['icon']) ?>" aria-hidden="true"></i></span>
+                                <span class="profile-list-icon rewards-card-icon<?= $frame ? ' profile-frame' : '' ?>"<?= $frame ? ' data-frame="' . e($item['icon']) . '"' : '' ?>><i class="bi bi-<?= e($item['icon']) ?>" aria-hidden="true"></i></span>
                                 <span class="profile-role"><?= e(\App\Models\Reward::TYPES[$item['kind']]) ?></span>
                             </div>
                             <h3 class="rewards-card-title"><?= e($item['name']) ?></h3>
@@ -59,15 +68,15 @@ $groups = [
                                     <?php if (!$owned): ?>
                                         <p class="rewards-card-cost"><?= e($item['required_points']) ?> pontos</p>
                                     <?php endif; ?>
-                                    <?php if (!$owned || $avatar): ?>
+                                    <?php if (!$owned || $canEquip): ?>
                                         <form class="rewards-action-form" method="post" action="<?= e(url('pages/rewardAction')) ?>">
                                             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                                             <input type="hidden" name="reward_id" value="<?= e($item['id']) ?>">
                                             <?php if (!$owned): ?>
-                                                <button class="btn btn-primary" type="submit" name="action" value="redeem" <?= $affordable ? '' : 'disabled' ?>><?= $affordable ? 'Resgatar' : 'Pontos insuficientes' ?></button>
+                                                <button class="btn btn-primary" type="submit" name="action" value="redeem" <?= $affordable ? '' : 'disabled' ?>><?= $affordable ? 'Resgatar' : 'Faltam ' . e((int) $item['required_points'] - $balance) . ' pontos' ?></button>
                                             <?php elseif ($item['is_equipped']): ?>
                                                 <p class="fw-bold mb-2">Em uso no perfil</p>
-                                                <button class="btn btn-outline-primary" type="submit" name="action" value="reset">Voltar às iniciais</button>
+                                                <button class="btn btn-outline-primary" type="submit" name="action" value="reset"><?= $frame ? 'Retirar moldura' : 'Retirar avatar' ?></button>
                                             <?php else: ?>
                                                 <button class="btn btn-outline-primary" type="submit" name="action" value="equip">Usar no perfil</button>
                                             <?php endif; ?>
