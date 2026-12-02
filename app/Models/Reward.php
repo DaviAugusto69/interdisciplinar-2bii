@@ -59,23 +59,24 @@ class Reward
 
     private static function redeem(\PDO $pdo, int $userId, int $rewardId): string
     {
-        $stmt = $pdo->prepare('SELECT required_points FROM rewards WHERE id = ? AND is_active = 1 FOR UPDATE');
+        $stmt = $pdo->prepare('SELECT required_points, kind FROM rewards WHERE id = ? AND is_active = 1 FOR UPDATE');
         $stmt->execute([$rewardId]);
-        $cost = $stmt->fetchColumn();
-        if ($cost === false) {
+        $reward = $stmt->fetch();
+        if ($reward === false) {
             return 'unavailable';
         }
+        $cost = (int) $reward['required_points'];
         $stmt = $pdo->prepare('SELECT 1 FROM user_rewards WHERE user_id = ? AND reward_id = ?');
         $stmt->execute([$userId, $rewardId]);
         if ($stmt->fetchColumn()) {
             return 'owned';
         }
-        if (self::balance($userId) < (int) $cost) {
+        if (self::balance($userId) < $cost) {
             return 'insufficient';
         }
         $pdo->prepare('INSERT INTO user_rewards (user_id, reward_id, points_spent) VALUES (?, ?, ?)')
             ->execute([$userId, $rewardId, $cost]);
-        return 'redeemed';
+        return $reward['kind'] === 'badge' ? 'badge_redeemed' : 'redeemed';
     }
 
     private static function equip(\PDO $pdo, int $userId, int $rewardId, bool $reset): string

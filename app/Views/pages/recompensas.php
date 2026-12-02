@@ -1,6 +1,7 @@
 <?php
 $messages = [
     'redeemed' => 'Recompensa resgatada!',
+    'badge_redeemed' => 'Insígnia resgatada e adicionada ao seu perfil.',
     'equipped' => 'Recompensa aplicada ao seu perfil.',
     'reset' => 'Recompensa removida da aparência do perfil.',
     'owned' => 'Esta recompensa já está na sua coleção.',
@@ -23,7 +24,12 @@ $groups = [
         </header>
 
         <?php if (isset($messages[$status])): ?>
-            <div class="profile-panel mb-3" role="status"><?= e($messages[$status]) ?></div>
+            <div class="profile-panel mb-3" role="status">
+                <?= e($messages[$status]) ?>
+                <?php if ($status === 'badge_redeemed'): ?>
+                    <a class="d-inline-block ms-2" href="<?= e(url('pages/profile')) ?>#insignias">Ver minhas insígnias</a>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
 
         <section class="profile-panel rewards-balance" aria-labelledby="balance-title">
@@ -67,7 +73,7 @@ $groups = [
                                             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                                             <input type="hidden" name="reward_id" value="<?= e($item['id']) ?>">
                                             <?php if (!$owned): ?>
-                                                <button class="btn btn-primary" type="submit" name="action" value="redeem" <?= $affordable ? '' : 'disabled' ?>><?= $affordable ? 'Resgatar' : 'Pontos insuficientes' ?></button>
+                                                <button class="btn btn-primary" type="submit" name="action" value="redeem" <?= $affordable ? '' : 'disabled' ?>><?= $affordable ? 'Resgatar' : 'Faltam ' . e((int) $item['required_points'] - $balance) . ' pontos' ?></button>
                                             <?php elseif ($item['is_equipped']): ?>
                                                 <p class="fw-bold mb-2">Em uso no perfil</p>
                                                 <button class="btn btn-outline-primary" type="submit" name="action" value="reset"><?= $frame ? 'Retirar moldura' : 'Retirar avatar' ?></button>
