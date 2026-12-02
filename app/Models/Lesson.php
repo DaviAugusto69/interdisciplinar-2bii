@@ -69,14 +69,18 @@ class Lesson
         )->fetchAll();
     }
 
-    public static function restore(int $id): bool
+    public static function recentArchiveLogs(): array
     {
-        $stmt = Database::connect()->prepare(
+        return Database::connect()->query(
+            'SELECT lesson_id, lesson_title, admin_id, action, recorded_at FROM lesson_archive_logs ORDER BY id DESC LIMIT 10'
+        )->fetchAll();
+    }
+
+    public static function restore(int $id, int $adminId): bool
+    {
+        return self::recordArchiveChange($id, $adminId, 'restored',
             'UPDATE lessons SET archived_at = NULL, is_published = 0 WHERE id = :id AND archived_at IS NOT NULL'
         );
-        $stmt->execute([':id' => $id]);
-
-        return $stmt->rowCount() === 1;
     }
 
     public static function find(int $id): ?array
@@ -146,13 +150,38 @@ class Lesson
         ]);
     }
 
-    public static function delete(int $id): bool
+    public static function delete(int $id, int $adminId): bool
     {
-        $pdo = Database::connect();
-        $stmt = $pdo->prepare(
+        return self::recordArchiveChange($id, $adminId, 'deleted',
             'UPDATE lessons SET archived_at = CURRENT_TIMESTAMP, is_published = 0 WHERE id = :id AND archived_at IS NULL'
         );
-        $stmt->execute([':id' => $id]);
-        return $stmt->rowCount() === 1;
+    }
+
+    private static function recordArchiveChange(int $id, int $adminId, string $action, string $update): bool
+    {
+        $pdo = Database::connect();
+        $pdo->beginTransaction();
+
+        try {
+            $stmt = $pdo->prepare($update);
+            $stmt->execute([':id' => $id]);
+            if ($stmt->rowCount() !== 1) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            $log = $pdo->prepare(
+                'INSERT INTO lesson_archive_logs (lesson_id, lesson_title, admin_id, action)
+                 SELECT id, title, :admin_id, :action FROM lessons WHERE id = :id'
+            );
+            $log->execute([':admin_id' => $adminId, ':action' => $action, ':id' => $id]);
+            $pdo->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
     }
 }

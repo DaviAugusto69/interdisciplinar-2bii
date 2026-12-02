@@ -276,7 +276,7 @@ class AdminController
 
         $this->checkCsrf();
 
-        if (!Lesson::delete((int) $id)) {
+        if (!Lesson::delete((int) $id, (int) $_SESSION['admin_id'])) {
             http_response_code(404);
             exit('Conteúdo não encontrado.');
         }
@@ -448,7 +448,7 @@ class AdminController
         $this->checkCsrf();
 
         $contentId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($contentId === false || !Lesson::restore($contentId)) {
+        if ($contentId === false || !Lesson::restore($contentId, (int) $_SESSION['admin_id'])) {
             http_response_code(404);
             exit('Conteúdo deletado não encontrado.');
         }
@@ -496,6 +496,8 @@ class AdminController
             'totalAccesses'       => AccessLog::countAll(),
             'topLessons'          => Progress::topLessons(),
             'recentAccesses'      => AccessLog::recent(),
+            'recentContentChanges' => Lesson::recentArchiveLogs(),
+            'rewardRedemptions'   => Reward::redemptions(),
         ]);
     }
 

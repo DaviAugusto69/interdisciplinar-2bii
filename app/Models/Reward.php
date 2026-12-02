@@ -33,6 +33,19 @@ class Reward
         return $stmt->fetchAll();
     }
 
+    public static function redemptions(): array
+    {
+        return Database::connect()->query(
+            'SELECT u.id AS user_id, u.name AS user_name, u.email, r.name AS reward_name,
+                    ur.points_spent, ur.awarded_at
+             FROM user_rewards ur
+             JOIN users u ON u.id = ur.user_id
+             JOIN rewards r ON r.id = ur.reward_id
+             WHERE ur.redeemed_in_shop = 1 OR ur.points_spent > 0
+             ORDER BY ur.awarded_at DESC, ur.user_id DESC, ur.reward_id DESC'
+        )->fetchAll();
+    }
+
     public static function change(int $userId, int $rewardId, string $action): string
     {
         $pdo = Database::connect();
@@ -74,7 +87,9 @@ class Reward
         if (self::balance($userId) < $cost) {
             return 'insufficient';
         }
-        $pdo->prepare('INSERT INTO user_rewards (user_id, reward_id, points_spent) VALUES (?, ?, ?)')
+        $pdo->prepare(
+            'INSERT INTO user_rewards (user_id, reward_id, points_spent, redeemed_in_shop) VALUES (?, ?, ?, 1)'
+        )
             ->execute([$userId, $rewardId, $cost]);
         return $reward['kind'] === 'badge' ? 'badge_redeemed' : 'redeemed';
     }

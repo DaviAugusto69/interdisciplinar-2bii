@@ -120,4 +120,69 @@
         </div>
     </div>
 
+    <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="content-change-history">
+        <div class="card-body p-4">
+            <h3 id="content-change-history" class="h5 fw-bold mb-3">Exclusões e recuperações recentes de conteúdos</h3>
+            <?php if (empty($recentContentChanges)): ?>
+                <p class="text-muted mb-0">Nenhuma exclusão ou recuperação registrada.</p>
+            <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Conteúdo</th>
+                                <th scope="col">Ação</th>
+                                <th scope="col">Administrador</th>
+                                <th scope="col">Data e hora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($recentContentChanges as $change): ?>
+                                <tr>
+                                    <td>#<?= (int) $change['lesson_id'] ?> · <?= e($change['lesson_title']) ?></td>
+                                    <td><?= $change['action'] === 'deleted' ? 'Deletado' : 'Recuperado' ?></td>
+                                    <td>#<?= (int) $change['admin_id'] ?></td>
+                                    <td><?= e($change['recorded_at']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+    <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="reward-redemptions">
+        <div class="card-body p-4">
+            <h3 id="reward-redemptions" class="h5 fw-bold mb-3">Recompensas resgatadas</h3>
+            <?php if (empty($rewardRedemptions)): ?>
+                <p class="text-muted mb-0">Nenhum resgate registrado.</p>
+            <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Recompensa</th>
+                                <th scope="col">Aluno</th>
+                                <th scope="col">Pontos gastos</th>
+                                <th scope="col">Data e hora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($rewardRedemptions as $redemption): ?>
+                                <tr>
+                                    <td><?= e($redemption['reward_name']) ?></td>
+                                    <td>
+                                        <?= e($redemption['user_name']) ?> (#<?= (int) $redemption['user_id'] ?>)
+                                        <small class="d-block text-muted"><?= e($redemption['email']) ?></small>
+                                    </td>
+                                    <td><?= (int) $redemption['points_spent'] ?></td>
+                                    <td><?= e($redemption['awarded_at']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
 </div>
