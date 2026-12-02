@@ -22,6 +22,9 @@ $typeLabels = [
         </div>
 
         <div class="d-flex flex-wrap gap-2">
+            <a href="<?= e(url('admin/archives#conteudos')) ?>" class="btn btn-outline-primary">
+                Ver conteúdos deletados
+            </a>
             <a href="<?= e(url('admin/createContent')) ?>" class="btn btn-primary">
                 <i class="bi bi-plus-lg"></i> Novo conteúdo
             </a>

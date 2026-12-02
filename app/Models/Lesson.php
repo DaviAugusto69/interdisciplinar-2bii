@@ -62,6 +62,23 @@ class Lesson
         return $stmt->fetchAll();
     }
 
+    public static function archived(): array
+    {
+        return Database::connect()->query(
+            'SELECT id, title, archived_at FROM lessons WHERE archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC'
+        )->fetchAll();
+    }
+
+    public static function restore(int $id): bool
+    {
+        $stmt = Database::connect()->prepare(
+            'UPDATE lessons SET archived_at = NULL, is_published = 0 WHERE id = :id AND archived_at IS NOT NULL'
+        );
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     public static function find(int $id): ?array
     {
         $pdo = Database::connect();

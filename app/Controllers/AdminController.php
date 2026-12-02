@@ -428,9 +428,33 @@ class AdminController
         $this->render('admin/archives', [
             'title' => 'Deletados',
             'users' => User::allAdmin('', true),
+            'contents' => Lesson::archived(),
             'csrf' => $_SESSION['csrf_admin'] ??= bin2hex(random_bytes(32)),
             'notice' => $notice,
         ]);
+    }
+
+    public function restoreContent(string $id = '0'): void
+    {
+        if (!isset($_SESSION['admin_id'])) {
+            header('Location: ' . url('admin/login'), true, 303);
+            return;
+        }
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            return;
+        }
+        $this->checkCsrf();
+
+        $contentId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($contentId === false || !Lesson::restore($contentId)) {
+            http_response_code(404);
+            exit('Conteúdo deletado não encontrado.');
+        }
+
+        $_SESSION['admin_archive_notice'] = 'Conteúdo recuperado como rascunho.';
+        header('Location: ' . url('admin/archives#conteudos'), true, 303);
     }
 
     public function restoreUser(string $id = '0'): void

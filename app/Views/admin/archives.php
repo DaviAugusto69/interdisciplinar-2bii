@@ -45,4 +45,40 @@
         </div>
     </section>
 
+    <section id="conteudos" class="card shadow-sm border-0 rounded-4 mb-4" aria-labelledby="archived-contents">
+        <div class="card-body p-3 p-md-4">
+            <h2 id="archived-contents" class="h4">Conteúdos deletados</h2>
+            <?php if (!$contents): ?>
+                <p>Nenhum conteúdo deletado.</p>
+            <?php else: ?>
+                <p>Os conteúdos recuperados voltam como rascunho.</p>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Título</th>
+                                <th scope="col">Data do arquivamento</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($contents as $content): ?>
+                                <tr>
+                                    <td><?= e($content['title']) ?></td>
+                                    <td><?= e($content['archived_at']) ?></td>
+                                    <td>
+                                        <form method="post" action="<?= e(url('admin/restoreContent/' . (int) $content['id'])) ?>">
+                                            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Recuperar conteúdo</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+            <a href="<?= e(url('admin/contents')) ?>" class="d-inline-block mt-3">Gerenciar conteúdos</a>
+        </div>
+    </section>
 </div>
