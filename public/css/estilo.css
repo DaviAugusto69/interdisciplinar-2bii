@@ -1791,6 +1791,32 @@ main {
 }
 .profile-avatar-image { width: 100%; height: 100%; object-fit: cover; }
 
+.profile-frame {
+  --frame-core: #6253c8;
+  --frame-edge: #93c5fd;
+  --frame-glow: #c4b5fd;
+  border-radius: 50%;
+  outline: 2px solid var(--frame-core);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--frame-edge), 0 0 0 8px var(--frame-core),
+    0 0 16px 8px var(--frame-glow);
+}
+
+.profile-avatar.profile-frame { margin: 8px; }
+.rewards-card-icon.profile-frame { margin: 6px; }
+
+.profile-frame[data-frame="shield-check"] {
+  --frame-core: #08786d;
+  --frame-edge: #6ee7b7;
+  --frame-glow: #99f6e4;
+}
+
+.profile-frame[data-frame="lightbulb"] {
+  --frame-core: #97520b;
+  --frame-edge: #fde68a;
+  --frame-glow: #fed7aa;
+}
+
 .profile-identity-text { min-width: 0; overflow-wrap: anywhere; }
 .profile-identity-text h2 { margin: 0 0 .4rem; font-size: clamp(1.55em, 3vw, 2.45em); font-weight: 800; }
 .profile-role { display: inline-block; padding: .35rem .75rem; border-radius: 2rem; background: var(--profile-green); font-weight: 700; }

@@ -22,11 +22,14 @@ $initials = mb_strtoupper(mb_substr($nameParts[0] ?? 'A', 0, 1)
     . (count($nameParts) > 1 ? mb_substr($nameParts[count($nameParts) - 1], 0, 1) : ''));
 $percent = $lessonCount > 0 ? (int) round(100 * $completedCount / $lessonCount) : 0;
 $avatar = null;
+$frame = null;
 $badges = [];
 foreach ($profileRewards as $reward) {
     if ($reward['kind'] === 'badge') {
         $badges[] = $reward;
-    } elseif ($reward['is_equipped']) {
+    } elseif ($reward['is_equipped'] && $reward['kind'] === 'frame') {
+        $frame = $reward;
+    } elseif ($reward['is_equipped'] && $reward['kind'] === 'avatar') {
         $avatar = $reward;
     }
 }
@@ -46,7 +49,7 @@ foreach ($profileRewards as $reward) {
         </header>
 
         <div class="profile-identity">
-            <span class="profile-avatar">
+            <span class="profile-avatar<?= $frame ? ' profile-frame' : '' ?>"<?= $frame ? ' data-frame="' . e($frame['icon']) . '"' : '' ?>>
                 <?php if (!empty($user['profile_image'])): ?>
                     <img class="profile-avatar-image" src="<?= e(asset($user['profile_image'])) ?>" alt="Foto de perfil de <?= e($name) ?>">
                 <?php elseif ($avatar): ?>
@@ -65,6 +68,9 @@ foreach ($profileRewards as $reward) {
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
+                <a href="<?= e(url('pages/recompensas')) ?>#catalogo-insignias" class="btn btn-outline-primary mt-2">
+                    <i class="bi bi-award" aria-hidden="true"></i> Adicionar insígnias
+                </a>
             </div>
             <?php if ($user): ?>
                 <a href="#dados" class="btn btn-primary btn-lg profile-edit"><i class="bi bi-pencil" aria-hidden="true"></i> Editar perfil</a>

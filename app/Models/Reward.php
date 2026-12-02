@@ -3,10 +3,11 @@ namespace App\Models;
 
 class Reward
 {
-    public const TYPES = ['badge' => 'Insígnia', 'avatar' => 'Avatar'];
+    public const TYPES = ['badge' => 'Insígnia', 'avatar' => 'Avatar', 'frame' => 'Moldura'];
     public const ICONS = [
         'award' => 'Medalha', 'shield-check' => 'Escudo', 'stars' => 'Estrelas',
         'robot' => 'Robô', 'rocket-takeoff' => 'Foguete', 'lightbulb' => 'Lâmpada',
+        'compass' => 'Bússola', 'bookmark-star' => 'Marcador', 'trophy' => 'Troféu',
     ];
 
     public static function balance(int $userId): int
@@ -79,22 +80,25 @@ class Reward
 
     private static function equip(\PDO $pdo, int $userId, int $rewardId, bool $reset): string
     {
-        if (!$reset) {
-            $stmt = $pdo->prepare(
-                "SELECT ur.reward_id FROM user_rewards ur JOIN rewards r ON r.id = ur.reward_id
-                 WHERE ur.user_id = ? AND r.id = ? AND r.kind = 'avatar' FOR UPDATE"
-            );
-            $stmt->execute([$userId, $rewardId]);
-            if (!$stmt->fetchColumn()) {
-                return 'unavailable';
-            }
+        $stmt = $pdo->prepare(
+            "SELECT r.kind FROM user_rewards ur JOIN rewards r ON r.id = ur.reward_id
+             WHERE ur.user_id = ? AND r.id = ? AND r.kind IN ('avatar', 'frame') FOR UPDATE"
+        );
+        $stmt->execute([$userId, $rewardId]);
+        $kind = $stmt->fetchColumn();
+        if ($kind === false) {
+            return 'unavailable';
         }
-        $pdo->prepare('UPDATE user_rewards SET is_equipped = 0 WHERE user_id = ? AND is_equipped = 1')
-            ->execute([$userId]);
-        if (!$reset) {
-            $pdo->prepare('UPDATE user_rewards SET is_equipped = 1 WHERE user_id = ? AND reward_id = ?')
+        if ($reset) {
+            $pdo->prepare('UPDATE user_rewards SET is_equipped = 0 WHERE user_id = ? AND reward_id = ?')
                 ->execute([$userId, $rewardId]);
+            return 'reset';
         }
-        return $reset ? 'reset' : 'equipped';
+        $pdo->prepare(
+            'UPDATE user_rewards ur JOIN rewards r ON r.id = ur.reward_id
+             SET ur.is_equipped = (ur.reward_id = ?)
+             WHERE ur.user_id = ? AND r.kind = ?'
+        )->execute([$rewardId, $userId, $kind]);
+        return 'equipped';
     }
 }
