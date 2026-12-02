@@ -131,6 +131,7 @@ class PagesController
     public function logout(): void
     {
         $this->requirePost();
+        $this->checkCsrf();
         $_SESSION = [];
         session_regenerate_id(true);
         header('Location: ' . url('pages/login'), true, 303);

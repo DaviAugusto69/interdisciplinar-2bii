@@ -42,6 +42,21 @@ $navInitials = mb_strtoupper(mb_substr($navNameParts[0] ?? 'P', 0, 1)
                 <?php if (!isset($_SESSION['user_id'])): ?>
                     <a class="account-primary" href="<?= e(url('pages/login')) ?>">Entrar</a>
                 <?php endif; ?>
+                <?php if (!empty($isAdminPage) && isset($_SESSION['admin_id'])): ?>
+                    <form method="post" action="<?= e(url('admin/logout')) ?>">
+                        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf_admin'] ??= bin2hex(random_bytes(32))) ?>">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair do painel
+                        </button>
+                    </form>
+                <?php elseif (isset($_SESSION['user_id'])): ?>
+                    <form method="post" action="<?= e(url('pages/logout')) ?>">
+                        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf'] ??= bin2hex(random_bytes(32))) ?>">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair da conta
+                        </button>
+                    </form>
+                <?php endif; ?>
             </div>
             <a class="profile-icon-link" href="<?= e(url('pages/profile')) ?>" title="Meu perfil" aria-label="Meu perfil"<?= !empty($isProfilePage) ? ' aria-current="page"' : '' ?>>
                 <?php if (!empty($navUser['profile_image'])): ?>

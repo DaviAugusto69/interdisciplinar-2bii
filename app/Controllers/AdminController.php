@@ -631,7 +631,7 @@ class AdminController
 
         $content = $renderFile($base . $view . '.php', $data);
 
-        $vars = $data + ['content' => $content];
+        $vars = $data + ['content' => $content, 'isAdminPage' => true];
 
         echo $renderFile(
             $base . 'layouts/main.php',
